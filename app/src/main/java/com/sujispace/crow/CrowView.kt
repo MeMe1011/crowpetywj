@@ -1,113 +1,117 @@
-包
+package com.sujispace.crow
 
-导入 android.content.Context
-导入 android.graphics.Canvas
-导入 android.graphics.Color
-导入 android.graphics.Paint
-导入 android.os.Handler
-导入 android.os.Looper
-导入 android.view.View
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.os.Handler
+import android.os.Looper
+import android.view.View
 
-班级 CrowView(context: Context) : View(context) {
+class CrowView(context: Context) : View(context) {
 
-私有的值 paint = Paint(Paint.ANTI_ALIAS_FLAG)
-私有的值 red = Color.parseColor("#E0261E")
+    private val paint = Paint()
+    private val ink = Color.parseColor("#0D0D10")
+    private val inkSoft = Color.parseColor("#1C1C22")
+    private val eyeRed = Color.parseColor("#FF2A2A")
+    private val eyeDark = Color.parseColor("#A80000")
 
-私有的，是 blinkOn = 错误
-    私人的 是 害怕 = 错误
-私人的 是 scaredUntil =0私有值 handler = Handler(Looper.getMainLooper())
+    private var blinking = false
+    private var scared = false
+    private var lookLeft = false
 
-私有值 handler = Handler(Looper.getMainLooper())
+    private val handler = Handler(Looper.getMainLooper())
 
-私有值 blinkRunnable = 对象 : Runnable {
-        覆盖 有趣 运行() {
-值 wait = (值.等待).随机().转长整型()
-值
-                如果(!害怕) {
-blinkOn = 正确
-                    使无效()
-                    handler.postDelayed({
-blinkOn = 错误
-                        使无效()
-                    }, 150)
-                }
-handler.postDelayed(这个, wait +200)
-}, 等待)
+    private val blinkLoop = object : Runnable {
+        override fun run() {
+            if (!scared) blinkNow()
+            handler.postDelayed(this, 2400 + (Math.random() * 3400).toLong())
         }
     }
 
-    初始化 {
-handler.postDelayed(blinkRunnable,2000)
+    init {
+        handler.postDelayed(blinkLoop, 1600)
     }
 
-    覆盖 有趣 onDetachedFromWindow() {
-超级.onDetachedFromWindow()
-handler.removeCallbacks(blinkRunnable)
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        handler.removeCallbacksAndMessages(null)
     }
 
-有趣 blink(ms: Long =150) {
-blinkOn = 正确
-        使无效()
-handler.postDelayed({
-blinkOn = 错误
-            使无效()
-}, 毫秒)
+    fun blinkNow() {
+        blinking = true
+        invalidate()
+        handler.postDelayed({
+            blinking = false
+            invalidate()
+        }, 150)
     }
 
-有趣 shakeFace(ms: Long =700) {
-害怕 = 正确
-scaredUntil = 系统当前时间戳 + 毫秒
-        使无效()
-handler.postDelayed({
-如果 (System.currentTimeMillis() >= scaredUntil) {
-害怕 = 错误
-                使无效()
-            }
-}, 毫秒)
+    fun scaredFace(ms: Long) {
+        scared = true
+        invalidate()
+        handler.postDelayed({
+            scared = false
+            invalidate()
+        }, ms)
     }
 
-    覆盖 有趣 onDraw(canvas: Canvas) {
-超级.onDraw(canvas)
-值 w = width.toFloat()
-值 h = height.toFloat()
-如果 (w <=0f|| h <=0f) 返回
+    fun faceLeft(left: Boolean) {
+        if (lookLeft != left) {
+            lookLeft = left
+            invalidate()
+        }
+    }
 
-        // 通体黑的鸦身（圆润一团）
-        paint.color = Color.parseColor("#111111")
-画布.drawOval(w *0.12f，h *0.16f， w *0.88f，h *0.88f，油漆）
-        // 头顶小尖角/耳朵
-画布.drawCircle(w *0.30f，h *0.18f， w *0.10f，油漆）
-画布.drawCircle(w *0.70f，h *0.18f， w *0.10f，油漆）
-        // 胸腹的灰
-        paint.color = Color.parseColor("#2B2B2B")
-画布.drawOval(w *0.30f，h *0.52f， w *0.70f，h *0.86f，油漆）
+    override fun onDraw(canvas: Canvas) {
+        val w = width.toFloat()
+        val h = height.toFloat()
+        if (w <= 0f || h <= 0f) return
+
+        if (lookLeft) {
+            canvas.save()
+            canvas.scale(-1f, 1f, w / 2f, h / 2f)
+        }
+
+        val u = w / 16f
+
+        fun px(x: Float, y: Float, ww: Float, hh: Float, c: Int) {
+            paint.color = c
+            canvas.drawRect(x * u, y * u, (x + ww) * u, (y + hh) * u, paint)
+        }
+
+        // 尾巴
+        px(11.6f, 6.2f, 4.0f, 1.4f, ink)
+        // 身体
+        px(4.2f, 5.4f, 8.0f, 7.2f, ink)
+        // 头
+        px(4.6f, 1.4f, 6.4f, 4.6f, ink)
+        // 翅膀
+        px(6.4f, 7.2f, 4.4f, 3.4f, inkSoft)
+        // 腿
+        px(5.6f, 12.4f, 0.9f, 2.4f, ink)
+        px(9.2f, 12.4f, 0.9f, 2.4f, ink)
+        // 喙（也是黑的）
+        px(10.8f, 3.0f, 2.0f, 1.2f, ink)
 
         // 眼睛
-paint.color = 红色
-        如果 (害怕) {
-            // 受惊的 ">" 眼（左）
-值 lx = w *0.34f
-值 ly = h *0.46f
-值 s = w *0.075f
-画布.drawRect(lx - s, ly - s *1.5f，lx - s *0.3f，ly - s，颜料）
-画布.drawRect(lx - s *0.3f，ly - s，lx + s *0.4f，ly + s *0.4f，油漆）
-画布.drawRect(lx - s *0.3f，ly + s *0.4f，lx - s，ly + s *1.5f，油漆）
-
-值 rx = w *0.66f
-值 ry = h *0.46f
-画布.drawRect(rx + s *0.3f，ry - s *1.5f，rx + s，ry - s，paint）
-画布.drawRect(rx - s *0.4f, ry - s, rx + s *0.3f，ry + s *0.4f，油漆）
-画布.drawRect(rx + s *0.3f，ry + s *0.4f，rx + s，ry + s *1.5f，油漆）
-} 否则，如果（blinkOn）为真{
-            画布.drawRect(w *0.28f，h *0.44f， w *0.44f，h *0.48f，油漆）
-画布.drawRect(w *0.56f，h *0.44f， w *0.72f，h *0.48f，油漆）
-        } 否则 {
-canvas.drawCircle(w *0.36f，h *0.46f， w *0.075f，油漆）
-            画布.drawCircle(w *0.64f，h *0.46f， w *0.075f，油漆）
+        if (scared) {
+            px(5.4f, 2.4f, 0.8f, 0.8f, eyeRed)
+            px(6.0f, 3.0f, 0.8f, 0.8f, eyeRed)
+            px(5.4f, 3.6f, 0.8f, 0.8f, eyeRed)
+            px(8.6f, 2.4f, 0.8f, 0.8f, eyeRed)
+            px(9.2f, 3.0f, 0.8f, 0.8f, eyeRed)
+            px(8.6f, 3.6f, 0.8f, 0.8f, eyeRed)
+        } else if (blinking) {
+            px(5.4f, 3.1f, 1.4f, 0.4f, eyeDark)
+            px(8.6f, 3.1f, 1.4f, 0.4f, eyeDark)
+        } else {
+            px(5.4f, 2.6f, 1.4f, 1.4f, eyeRed)
+            px(8.6f, 2.6f, 1.4f, 1.4f, eyeRed)
+            px(5.9f, 3.0f, 0.6f, 0.6f, eyeDark)
+            px(9.1f, 3.0f, 0.6f, 0.6f, eyeDark)
         }
 
-        // 小喙
-        paint.color = Color.parseColor("#3A3A3A")
-        画布.drawRect(w * 0.46f，h *0.55f， w *0.54f，h *0.63f，油漆）
+        if (lookLeft) canvas.restore()
     }
-ry}
+}
