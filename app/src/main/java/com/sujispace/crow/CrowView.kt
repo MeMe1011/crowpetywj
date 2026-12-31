@@ -11,9 +11,9 @@ import android.view.View
 class CrowView(context: Context) : View(context) {
 
     private val paint = Paint()
-    private val black = Color.parseColor("#000000")
-    private val red1 = Color.parseColor("#FF2A2A")
-    private val red2 = Color.parseColor("#C40000")
+    private val ink = Color.parseColor("#000000")
+    private val eyeRed = Color.parseColor("#FF2A2A")
+    private val eyeDark = Color.parseColor("#C40000")
 
     private var blinking = false
     private var scared = false
@@ -24,12 +24,12 @@ class CrowView(context: Context) : View(context) {
     private val blinkLoop = object : Runnable {
         override fun run() {
             if (!scared) blinkNow()
-            handler.postDelayed(this, 2500 + (Math.random() * 4000).toLong())
+            handler.postDelayed(this, 2400 + (Math.random() * 3400).toLong())
         }
     }
 
     init {
-        handler.postDelayed(blinkLoop, 2000)
+        handler.postDelayed(blinkLoop, 1600)
     }
 
     override fun onDetachedFromWindow() {
@@ -72,40 +72,41 @@ class CrowView(context: Context) : View(context) {
             canvas.scale(-1f, 1f, w / 2f, h / 2f)
         }
 
-        val u = w / 76f
+        val s = w / 76f
 
-        fun px(x: Float, y: Float, ww: Float, hh: Float, c: Int) {
+        fun box(x: Float, y: Float, ww: Float, hh: Float, c: Int) {
             paint.color = c
-            canvas.drawRect(x * u, y * u, (x + ww) * u, (y + hh) * u, paint)
+            canvas.drawRect(x * s, y * s, (x + ww) * s, (y + hh) * s, paint)
         }
 
         // 身体
-        px(22f, 32f, 32f, 26f, black)
+        box(22f, 32f, 32f, 26f, ink)
         // 头
-        px(26f, 14f, 22f, 20f, black)
+        box(26f, 14f, 22f, 20f, ink)
         // 喙
-        px(46f, 20f, 10f, 6f, black)
-        // 尾
-        px(8f, 40f, 16f, 10f, black)
-        // 两只脚
-        px(28f, 56f, 5f, 10f, black)
-        px(38f, 56f, 5f, 10f, black)
+        box(46f, 20f, 10f, 6f, ink)
+        // 尾羽
+        box(8f, 40f, 16f, 10f, ink)
+        // 脚
+        box(28f, 56f, 5f, 10f, ink)
+        box(38f, 56f, 5f, 10f, ink)
 
         // 眼睛
         if (scared) {
-            val ex = 32f
-            val ey = 17f
-            px(ex + 0f, ey + 0f, 2f, 2f, red1)
-            px(ex + 2f, ey + 2f, 2f, 2f, red1)
-            px(ex + 4f, ey + 4f, 2f, 2f, red1)
-            px(ex + 0f, ey + 6f, 2f, 2f, red1)
-            px(ex + 2f, ey + 4f, 2f, 2f, red1)
-            px(ex + 4f, ey + 2f, 2f, 2f, red1)
+            // 受惊的 ">" 眼
+            box(32f, 17f, 2f, 2f, eyeRed)
+            box(34f, 19f, 2f, 2f, eyeRed)
+            box(36f, 21f, 2f, 2f, eyeRed)
+            box(32f, 23f, 2f, 2f, eyeRed)
+            box(34f, 21f, 2f, 2f, eyeRed)
+            box(36f, 19f, 2f, 2f, eyeRed)
         } else if (blinking) {
-            px(33f, 20f, 6f, 2f, red2)
+            // 眨眼：一条细缝
+            box(33f, 20f, 6f, 2f, eyeDark)
         } else {
-            px(33f, 17f, 6f, 6f, red1)
-            px(34f, 18f, 4f, 4f, red2)
+            // 正常红眼
+            box(33f, 17f, 6f, 6f, eyeRed)
+            box(34f, 18f, 4f, 4f, eyeDark)
         }
 
         if (lookLeft) canvas.restore()
